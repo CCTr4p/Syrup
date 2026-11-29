@@ -1,0 +1,5 @@
+build/
+dist/
+tests/t
+tests/tc
+tests/dbg
