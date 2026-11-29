@@ -50,7 +50,7 @@ void SyrupLNF::drawToggleButton(juce::Graphics& g, juce::ToggleButton& b, bool, 
 
 // ------------------------------------------------------------------ editor
 SyrupEditor::SyrupEditor(SyrupProcessor& p) : juce::AudioProcessorEditor(&p), proc(p) {
-    setLookAndFeel(&lnf); setSize(980, 770);
+    setLookAndFeel(&lnf);
     for (auto& m : syrup::modules()) {
         auto c = std::make_unique<Card>(); c->name = m.name; c->onId = juce::String(m.id) + "_on";
         c->led.setClickingTogglesState(true); addAndMakeVisible(c->led);
@@ -75,6 +75,7 @@ SyrupEditor::SyrupEditor(SyrupProcessor& p) : juce::AudioProcessorEditor(&p), pr
     presetBox.onChange = [this] { int i = presetBox.getSelectedId() - 1; if (i >= 0) applyPreset(i); };
     addAndMakeVisible(presetBox);
     juce::Random rnd; for (int i = 0; i < 55; ++i) bubbles.push_back({ rnd.nextFloat(), rnd.nextFloat(), 2.f + rnd.nextFloat() * 7.f, 0.0004f + rnd.nextFloat() * 0.0012f });
+    setSize(980, 770);   // must come last: it triggers resized(), which needs the cards to exist
     startTimerHz(30);
 }
 SyrupEditor::~SyrupEditor() { stopTimer(); setLookAndFeel(nullptr); }
@@ -93,6 +94,7 @@ void SyrupEditor::timerCallback() {
 }
 
 void SyrupEditor::resized() {
+    if (cards.empty()) return;
     const int W = getWidth();
     presetBox.setBounds(W - 236, 34, 220, 28);
     auto place = [](Card& c, juce::Rectangle<int> area) {
